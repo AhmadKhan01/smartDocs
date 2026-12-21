@@ -486,3 +486,6 @@ node_modules/
 dist/
 .angular/
 .env
+
+#upload folder where pdf files are stored
+SmartDocs.API/uploads/

@@ -1,0 +1,25 @@
+using Microsoft.EntityFrameworkCore;
+using SmartDocs.Application.Interfaces;
+using SmartDocs.Domain.Entities;
+
+namespace SmartDocs.Infrastructure.Persistence.Repositories;
+public class DocumentRepository : IDocumentRepository
+{
+    private readonly SmartDocsDbContext _db;
+
+    public DocumentRepository(SmartDocsDbContext db)
+    {
+        _db = db;
+    }
+
+    public async Task AddAsync(Document document)
+    {
+        await _db.Documents.AddAsync(document);
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task<List<Document>> GetAllAsync()
+    {
+        return await _db.Documents.ToListAsync();
+    }
+}
