@@ -9,10 +9,12 @@ namespace SmartDocs.API.Controllers;
 public class DocumentsController : ControllerBase
 {
     private readonly IDocumentRepository _documentRepository;
+    private readonly IPdfTextExtractor _pdfTextExtractor;
 
-    public DocumentsController(IDocumentRepository documentRepository)
+    public DocumentsController(IDocumentRepository documentRepository, IPdfTextExtractor pdfTextExtractor)
     {
         _documentRepository = documentRepository;
+        _pdfTextExtractor = pdfTextExtractor;
     }
 
     [HttpGet]
@@ -47,16 +49,22 @@ public class DocumentsController : ControllerBase
             await file.CopyToAsync(stream);
         }
 
+        string extractedText;
+        using (var pdfStream = file.OpenReadStream())
+        {
+            extractedText = await _pdfTextExtractor.ExtractTextAsync(pdfStream);
+        }
+
         var document = new Document
         {
             Id = Guid.NewGuid(),
             FileName = file.FileName,
             ContentType = file.ContentType,
             FileSize = file.Length,
-            ExtractedText = null, 
+            ExtractedText = extractedText, 
             UploadedAt = DateTime.UtcNow
         };
         await _documentRepository.AddAsync(document);
-        return Ok(new {document.Id, document.FileName, Message = "File uploaded successfully."});
+        return Ok(new {document.Id, document.FileName, TextLength = extractedText.Length, Message = "File uploaded successfully."});
     }
 }
