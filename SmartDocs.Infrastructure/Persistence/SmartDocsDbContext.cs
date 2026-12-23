@@ -12,4 +12,6 @@ public class SmartDocsDbContext : DbContext
 
     public DbSet<Document> Documents => Set<Document>();
     public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
+    public DbSet<DocumentChunk> DocumentChunks => Set<DocumentChunk>();
+    
 }

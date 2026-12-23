@@ -8,3 +8,5 @@ public class Document
     public string? ExtractedText { get; set; }
     public DateTime UploadedAt { get; set; } = DateTime.UtcNow;
 }
+
+

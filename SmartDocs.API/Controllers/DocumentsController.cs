@@ -10,11 +10,13 @@ public class DocumentsController : ControllerBase
 {
     private readonly IDocumentRepository _documentRepository;
     private readonly IPdfTextExtractor _pdfTextExtractor;
+    private readonly ITextChunker _textChunker;
 
-    public DocumentsController(IDocumentRepository documentRepository, IPdfTextExtractor pdfTextExtractor)
+    public DocumentsController(IDocumentRepository documentRepository, IPdfTextExtractor pdfTextExtractor, ITextChunker textChunker)
     {
         _documentRepository = documentRepository;
         _pdfTextExtractor = pdfTextExtractor;
+        _textChunker = textChunker;
     }
 
     [HttpGet]
@@ -65,6 +67,17 @@ public class DocumentsController : ControllerBase
             UploadedAt = DateTime.UtcNow
         };
         await _documentRepository.AddAsync(document);
-        return Ok(new {document.Id, document.FileName, TextLength = extractedText.Length, Message = "File uploaded successfully."});
+        var chunkTexts = _textChunker.ChunkText(extractedText);
+        var chunks = chunkTexts
+        .Select((content, index) => new DocumentChunk
+        {
+            DocumentId = document.Id,
+            ChunkIndex = index,
+            Content = content
+        })
+        .ToList();
+
+        await _documentRepository.AddChunksAsync(chunks);
+        return Ok(new {document.Id, document.FileName, TextLength = extractedText.Length, ChunkCount = chunks.Count, Message = "File uploaded successfully."});
     }
 }

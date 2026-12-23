@@ -22,4 +22,10 @@ public class DocumentRepository : IDocumentRepository
     {
         return await _db.Documents.ToListAsync();
     }
+
+    public async Task AddChunksAsync(List<DocumentChunk> chunks)
+    {
+        await _db.DocumentChunks.AddRangeAsync(chunks);
+        await _db.SaveChangesAsync();
+    }
 }

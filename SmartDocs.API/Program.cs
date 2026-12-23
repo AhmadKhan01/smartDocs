@@ -3,6 +3,7 @@ using SmartDocs.Infrastructure.Persistence;
 using SmartDocs.Application.Interfaces;
 using SmartDocs.Infrastructure.Persistence.Repositories;    
 using SmartDocs.Infrastructure.Services;
+using SmartDocs.Application.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +12,7 @@ builder.Services.AddDbContext<SmartDocsDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
 builder.Services.AddScoped<IPdfTextExtractor, PdfTextExtractor>();
+builder.Services.AddScoped<ITextChunker, TextChunker>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
