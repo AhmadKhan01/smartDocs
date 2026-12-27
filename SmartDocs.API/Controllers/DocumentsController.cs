@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SmartDocs.Application.Interfaces;
 using SmartDocs.Domain.Entities;
+using System.Text.Json;
 
 namespace SmartDocs.API.Controllers;
 
@@ -11,12 +12,15 @@ public class DocumentsController : ControllerBase
     private readonly IDocumentRepository _documentRepository;
     private readonly IPdfTextExtractor _pdfTextExtractor;
     private readonly ITextChunker _textChunker;
+    private readonly IEmbeddingService _embeddingService;
 
-    public DocumentsController(IDocumentRepository documentRepository, IPdfTextExtractor pdfTextExtractor, ITextChunker textChunker)
+    public DocumentsController(IDocumentRepository documentRepository, IPdfTextExtractor pdfTextExtractor, ITextChunker textChunker,  IEmbeddingService embeddingService)
     {
         _documentRepository = documentRepository;
         _pdfTextExtractor = pdfTextExtractor;
         _textChunker = textChunker;
+        _embeddingService = embeddingService;
+        
     }
 
     [HttpGet]
@@ -76,8 +80,15 @@ public class DocumentsController : ControllerBase
             Content = content
         })
         .ToList();
+        int embeddingLength = 0;
 
+            foreach (var chunk in chunks)
+            {
+                var embedding = await _embeddingService.GetEmbeddingAsync(chunk.Content);
+                chunk.Embedding = JsonSerializer.Serialize(embedding);
+                embeddingLength = embedding.Length;
+            }
         await _documentRepository.AddChunksAsync(chunks);
-        return Ok(new {document.Id, document.FileName, TextLength = extractedText.Length, ChunkCount = chunks.Count, Message = "File uploaded successfully."});
+        return Ok(new {document.Id, document.FileName, TextLength = extractedText.Length, ChunkCount = chunks.Count, EmbeddingLength = embeddingLength, Message = "File uploaded successfully."});
     }
 }
