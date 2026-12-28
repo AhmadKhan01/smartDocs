@@ -28,4 +28,11 @@ public class DocumentRepository : IDocumentRepository
         await _db.DocumentChunks.AddRangeAsync(chunks);
         await _db.SaveChangesAsync();
     }
+
+    public async Task<List<DocumentChunk>> GetAllChunksAsync()
+    {
+    return await _db.DocumentChunks
+        .Where(chunk => chunk.Embedding != string.Empty)
+        .ToListAsync();
+    }
 }

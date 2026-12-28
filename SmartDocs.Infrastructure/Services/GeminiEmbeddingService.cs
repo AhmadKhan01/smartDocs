@@ -17,7 +17,7 @@ public class GeminiEmbeddingService : IEmbeddingService
             ?? throw new InvalidOperationException("Gemini API key is missing.");
     }
 
-    public async Task<float[]> GetEmbeddingAsync(string text)
+    public async Task<float[]> GetEmbeddingAsync(string text, bool isQuery = false)
     {
         var requestBody = new
         {
@@ -29,7 +29,7 @@ public class GeminiEmbeddingService : IEmbeddingService
                 }
             },
             outputDimensionality = 768,
-            taskType = "RETRIEVAL_DOCUMENT"
+            taskType = isQuery ? "RETRIEVAL_QUERY" : "RETRIEVAL_DOCUMENT"
         };
 
         using var request = new HttpRequestMessage(

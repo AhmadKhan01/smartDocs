@@ -7,4 +7,6 @@ public interface IDocumentRepository
     Task<List<Document>> GetAllAsync();
 
     Task AddChunksAsync(List<DocumentChunk> chunks);
+
+    Task<List<DocumentChunk>> GetAllChunksAsync();
 }
