@@ -13,14 +13,20 @@ public class DocumentsController : ControllerBase
     private readonly IPdfTextExtractor _pdfTextExtractor;
     private readonly ITextChunker _textChunker;
     private readonly IEmbeddingService _embeddingService;
+    private readonly IFileStorageService _fileStorageService;
 
-    public DocumentsController(IDocumentRepository documentRepository, IPdfTextExtractor pdfTextExtractor, ITextChunker textChunker,  IEmbeddingService embeddingService)
+    public DocumentsController(
+        IDocumentRepository documentRepository,
+        IPdfTextExtractor pdfTextExtractor,
+        ITextChunker textChunker,
+        IEmbeddingService embeddingService,
+        IFileStorageService fileStorageService)
     {
         _documentRepository = documentRepository;
         _pdfTextExtractor = pdfTextExtractor;
         _textChunker = textChunker;
         _embeddingService = embeddingService;
-        
+        _fileStorageService = fileStorageService;
     }
 
     [HttpGet]
@@ -39,20 +45,16 @@ public class DocumentsController : ControllerBase
         }
 
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-        if(extension !=".pdf")
+        if (extension != ".pdf")
         {
             return BadRequest("Only PDF files are allowed.");
         }
 
-        var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "uploads");
-        Directory.CreateDirectory(uploadsFolder);
-
         var storedFileName = $"{Guid.NewGuid()}{extension}";
-        var filePath = Path.Combine(uploadsFolder, storedFileName);
 
-        using (var stream = new FileStream(filePath, FileMode.Create))
+        using (var uploadStream = file.OpenReadStream())
         {
-            await file.CopyToAsync(stream);
+            await _fileStorageService.UploadAsync(uploadStream, storedFileName, file.ContentType);
         }
 
         string extractedText;
@@ -65,30 +67,45 @@ public class DocumentsController : ControllerBase
         {
             Id = Guid.NewGuid(),
             FileName = file.FileName,
+            StoredFileName = storedFileName,
             ContentType = file.ContentType,
             FileSize = file.Length,
-            ExtractedText = extractedText, 
+            ExtractedText = extractedText,
             UploadedAt = DateTime.UtcNow
         };
+
         await _documentRepository.AddAsync(document);
+
         var chunkTexts = _textChunker.ChunkText(extractedText);
         var chunks = chunkTexts
-        .Select((content, index) => new DocumentChunk
-        {
-            DocumentId = document.Id,
-            ChunkIndex = index,
-            Content = content
-        })
-        .ToList();
+            .Select((content, index) => new DocumentChunk
+            {
+                DocumentId = document.Id,
+                ChunkIndex = index,
+                Content = content
+            })
+            .ToList();
+
         int embeddingLength = 0;
 
-            foreach (var chunk in chunks)
-            {
-                var embedding = await _embeddingService.GetEmbeddingAsync(chunk.Content);
-                chunk.Embedding = JsonSerializer.Serialize(embedding);
-                embeddingLength = embedding.Length;
-            }
+        foreach (var chunk in chunks)
+        {
+            var embedding = await _embeddingService.GetEmbeddingAsync(chunk.Content);
+            chunk.Embedding = JsonSerializer.Serialize(embedding);
+            embeddingLength = embedding.Length;
+        }
+
         await _documentRepository.AddChunksAsync(chunks);
-        return Ok(new {document.Id, document.FileName, TextLength = extractedText.Length, ChunkCount = chunks.Count, EmbeddingLength = embeddingLength, Message = "File uploaded successfully."});
+
+        return Ok(new
+        {
+            document.Id,
+            document.FileName,
+            document.StoredFileName,
+            TextLength = extractedText.Length,
+            ChunkCount = chunks.Count,
+            EmbeddingLength = embeddingLength,
+            Message = "File uploaded successfully."
+        });
     }
 }

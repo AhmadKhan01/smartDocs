@@ -4,6 +4,8 @@ using SmartDocs.Application.Interfaces;
 using SmartDocs.Infrastructure.Persistence.Repositories;    
 using SmartDocs.Infrastructure.Services;
 using SmartDocs.Application.Services;
+using Azure.Storage.Blobs;
+using SmartDocs.Infrastructure.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +17,11 @@ builder.Services.AddScoped<IPdfTextExtractor, PdfTextExtractor>();
 builder.Services.AddScoped<ITextChunker, TextChunker>();
 builder.Services.AddHttpClient<IEmbeddingService, GeminiEmbeddingService>();
 builder.Services.AddHttpClient<IChatService, GeminiChatService>();
+builder.Services.AddSingleton(_ =>
+    new BlobContainerClient(
+        builder.Configuration["BlobStorage:ConnectionString"],
+        "documents"));
+builder.Services.AddScoped<IFileStorageService, BlobFileStorageService>();
 
 builder.Services.AddCors(options =>
 {
