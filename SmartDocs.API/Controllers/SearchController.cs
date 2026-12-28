@@ -11,13 +11,16 @@ public class SearchController : ControllerBase
 {
     private readonly IEmbeddingService _embeddingService;
     private readonly IDocumentRepository _documentRepository;
+    private readonly IChatService _chatService;
 
     public SearchController(
         IEmbeddingService embeddingService,
-        IDocumentRepository documentRepository)
+        IDocumentRepository documentRepository,
+        IChatService chatService)
     {
         _embeddingService = embeddingService;
         _documentRepository = documentRepository;
+        _chatService = chatService;
     }
 
     [HttpPost]
@@ -27,7 +30,7 @@ public class SearchController : ControllerBase
 
         var chunks = await _documentRepository.GetAllChunksAsync();
 
-        var results = chunks
+        var topChunks = chunks
             .Select(chunk =>
             {
                 var chunkEmbedding = JsonSerializer.Deserialize<float[]>(chunk.Embedding) ?? Array.Empty<float>();
@@ -36,17 +39,33 @@ public class SearchController : ControllerBase
                 return new
                 {
                     chunk.ChunkIndex,
-                    Score = Math.Round(score, 4),
-                    Preview = chunk.Content.Length > 200
-                        ? chunk.Content.Substring(0, 200)
-                        : chunk.Content
+                    chunk.Content,
+                    Score = Math.Round(score, 4)
                 };
             })
             .OrderByDescending(result => result.Score)
             .Take(3)
             .ToList();
 
-        return Ok(new { request.Question, Results = results });
+        var contextChunks = topChunks
+            .Select(chunk => chunk.Content)
+            .ToList();
+
+        var answer = await _chatService.GenerateAnswerAsync(request.Question, contextChunks);
+
+
+        var results = topChunks
+            .Select(chunk => new
+            {
+                chunk.ChunkIndex,
+                chunk.Score,
+                Preview = chunk.Content.Length > 200
+                    ? chunk.Content.Substring(0, 200)
+                    : chunk.Content
+            })
+            .ToList();
+
+return Ok(new { request.Question, Answer = answer, Results = results });
     }
 }
 
