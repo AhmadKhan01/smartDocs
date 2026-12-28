@@ -1,0 +1,39 @@
+<main class="page">
+  <h1>SmartDocs</h1>
+  <p class="subtitle">Upload a PDF and ask questions about it.</p>
+
+  <section class="card">
+    <h2>Upload document</h2>
+    <input type="file" accept=".pdf" (change)="onFileSelected($event)" />
+    <button type="button" (click)="upload()" [disabled]="busy()">Upload</button>
+  </section>
+
+  <section class="card">
+    <h2>Ask a question</h2>
+    <input
+      type="text"
+      placeholder="Type your question"
+      (input)="onQuestionInput($event)"
+      (keyup.enter)="ask()" />
+    <button type="button" (click)="ask()" [disabled]="busy()">Ask</button>
+  </section>
+
+  @if (message()) {
+    <p class="message">{{ message() }}</p>
+  }
+
+  @if (answer()) {
+    <section class="card">
+      <h2>Answer</h2>
+      <p class="answer-text">{{ answer() }}</p>
+
+      <h3>Sources</h3>
+      @for (result of results(); track result.chunkIndex) {
+        <p class="source">
+          Chunk {{ result.chunkIndex }} - score {{ result.score }}<br />
+          {{ result.preview }}
+        </p>
+      }
+    </section>
+  }
+</main>
