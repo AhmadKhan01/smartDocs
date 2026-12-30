@@ -17,7 +17,8 @@ export interface SearchResponse {
 @Injectable({ providedIn: 'root' })
 export class SmartDocsService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:5000/api';
+  // private readonly baseUrl = 'http://localhost:5000/api';
+  private readonly baseUrl = 'https://smartdocs-api-ahmad-edbghmb7b5d4c8b9.centralindia-01.azurewebsites.net/api';
 
   upload(file: File): Observable<unknown> {
     const formData = new FormData();

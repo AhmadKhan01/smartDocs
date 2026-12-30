@@ -27,9 +27,12 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
     {
-        policy.WithOrigins("http://localhost:4200") // Replace with your frontend URL
-               .AllowAnyHeader()
-               .AllowAnyMethod();
+        // policy.WithOrigins("http://localhost:4200") // Replace with your frontend URL
+        //        .AllowAnyHeader()
+        //        .AllowAnyMethod();
+        policy.WithOrigins(
+          "http://localhost:4200",
+          "https://black-meadow-033c74e00.3.azurestaticapps.net");
     });
 });
 

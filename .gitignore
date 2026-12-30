@@ -489,3 +489,6 @@ dist/
 
 #upload folder where pdf files are stored
 SmartDocs.API/uploads/
+
+publish/
+publish.zip
