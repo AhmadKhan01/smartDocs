@@ -35,4 +35,14 @@ public class DocumentRepository : IDocumentRepository
         .Where(chunk => chunk.Embedding != string.Empty)
         .ToListAsync();
     }
+
+    public async Task<List<DocumentChunk>> GetChunksByDocumentIdAsync(Guid documentId)
+    {
+        return await _db.DocumentChunks
+            .Where(chunk => chunk.DocumentId == documentId && chunk.Embedding != string.Empty)
+            .OrderBy(chunk => chunk.ChunkIndex)
+            .ToListAsync();
+    }
+    
+
 }

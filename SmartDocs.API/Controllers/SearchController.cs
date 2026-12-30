@@ -26,9 +26,21 @@ public class SearchController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Search([FromBody] SearchRequest request)
     {
+
+        // Changed: reject request without a document id
+        if (request.DocumentId == Guid.Empty)
+        {
+            return BadRequest("DocumentId is required.");
+        }
+
         var questionEmbedding = await _embeddingService.GetEmbeddingAsync(request.Question, isQuery: true);
 
-        var chunks = await _documentRepository.GetAllChunksAsync();
+        var chunks = await _documentRepository.GetChunksByDocumentIdAsync(request.DocumentId);
+
+        if (chunks.Count == 0)
+        {
+            return NotFound("Document not found or it has no indexed chunks.");
+        }
 
         var topChunks = chunks
             .Select(chunk =>
@@ -65,8 +77,8 @@ public class SearchController : ControllerBase
             })
             .ToList();
 
-return Ok(new { request.Question, Answer = answer, Results = results });
+        return Ok(new { request.Question, Answer = answer, Results = results });
     }
 }
 
-public record SearchRequest(string Question);
+public record SearchRequest(Guid DocumentId, string Question);

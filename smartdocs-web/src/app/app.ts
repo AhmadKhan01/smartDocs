@@ -10,6 +10,7 @@ export class App {
   private readonly service = inject(SmartDocsService);
 
   selectedFile = signal<File | null>(null);
+  documentId = signal<string | null>(null);
   question = signal('');
   answer = signal('');
   results = signal<SearchResult[]>([]);
@@ -55,12 +56,18 @@ export class App {
       return;
     }
 
+    const documentId = this.documentId();
+    if (!documentId) {
+      this.message.set('Please upload a PDF first.');
+      return;
+    }
+
     this.busy.set(true);
     this.message.set('Thinking...');
     this.answer.set('');
     this.results.set([]);
 
-    this.service.ask(question).subscribe({
+    this.service.ask(documentId, question).subscribe({
       next: response => {
         this.busy.set(false);
         this.message.set('');
