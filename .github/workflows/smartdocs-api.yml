@@ -8,6 +8,7 @@ on:
       - 'SmartDocs.Application/**'
       - 'SmartDocs.Domain/**'
       - 'SmartDocs.Infrastructure/**'
+      - 'SmartDocs.Tests/**'
       - '.github/workflows/smartdocs-api.yml'
   workflow_dispatch:
 
@@ -16,7 +17,22 @@ permissions:
   contents: read
 
 jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code lao
+        uses: actions/checkout@v4
+
+      - name: .NET lagao
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test chalao
+        run: dotnet test SmartDocs.Tests -c Release
+
   deploy:
+    needs: build-test
     runs-on: ubuntu-latest
     steps:
       - name: Code lao
