@@ -32,7 +32,9 @@ builder.Services.AddCors(options =>
         //        .AllowAnyMethod();
         policy.WithOrigins(
           "http://localhost:4200",
-          "https://black-meadow-033c74e00.3.azurestaticapps.net");
+          "https://black-meadow-033c74e00.3.azurestaticapps.net")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
     });
 });
 
