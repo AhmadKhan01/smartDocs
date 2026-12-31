@@ -21,11 +21,22 @@ export interface UploadResponse {
   message: string;
 }
 
+export interface DocumentSummary {
+  id: string;
+  fileName: string;
+  fileSize: number;
+  uploadedAt: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class SmartDocsService {
   private readonly http = inject(HttpClient);
   // private readonly baseUrl = 'http://localhost:5000/api';
   private readonly baseUrl = 'https://smartdocs-api-ahmad-edbghmb7b5d4c8b9.centralindia-01.azurewebsites.net/api';
+
+  getDocuments(): Observable<DocumentSummary[]> {
+  return this.http.get<DocumentSummary[]>(`${this.baseUrl}/documents`);
+}
 
   upload(file: File): Observable<UploadResponse>  {
     const formData = new FormData();

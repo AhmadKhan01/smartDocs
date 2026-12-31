@@ -33,7 +33,18 @@ public class DocumentsController : ControllerBase
     public async Task<IActionResult> GetAllDocuments()
     {
         var documents = await _documentRepository.GetAllAsync();
-        return Ok(documents);
+        var result = documents
+        .OrderByDescending(document => document.UploadedAt)
+        .Select(document => new
+        {
+            document.Id,
+            document.FileName,
+            document.FileSize,
+            document.UploadedAt
+        })
+        .ToList();
+
+    return Ok(result);
     }
 
     [HttpPost("upload")]

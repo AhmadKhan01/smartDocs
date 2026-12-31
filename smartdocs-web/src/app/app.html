@@ -9,6 +9,24 @@
   </section>
 
   <section class="card">
+    <h2>Your documents</h2>
+
+    @if (documents().length === 0) {
+      <p>No documents yet. Upload a PDF first.</p>
+    }
+
+    @for (document of documents(); track document.id) {
+      <button
+        type="button"
+        class="document-item"
+        [class.selected]="documentId() === document.id"
+        (click)="selectDocument(document)">
+        {{ document.fileName }}
+      </button>
+    }
+  </section>
+
+  <section class="card">
     <h2>Ask a question</h2>
     <input
       type="text"

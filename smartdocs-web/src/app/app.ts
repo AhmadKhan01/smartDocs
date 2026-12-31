@@ -1,21 +1,38 @@
-import { Component, inject, signal } from '@angular/core';
-import { SearchResult, SmartDocsService } from './smartdocs.service';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { DocumentSummary, SearchResult, SmartDocsService } from './smartdocs.service';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App {
+export class App implements OnInit {
   private readonly service = inject(SmartDocsService);
 
   selectedFile = signal<File | null>(null);
   documentId = signal<string | null>(null);
+  documents = signal<DocumentSummary[]>([]);
   question = signal('');
   answer = signal('');
   results = signal<SearchResult[]>([]);
   message = signal('');
   busy = signal(false);
+
+  ngOnInit(): void {
+    this.loadDocuments();
+  }
+
+  loadDocuments(): void {
+    this.service.getDocuments().subscribe({
+      next: documents => this.documents.set(documents),
+      error: () => this.message.set('Could not load documents.')
+    });
+  }
+
+  selectDocument(document: DocumentSummary): void {
+    this.documentId.set(document.id);
+    this.message.set(`Selected: ${document.fileName}`);
+  }
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -42,6 +59,7 @@ export class App {
         this.documentId.set(response.id);
         this.busy.set(false);
         this.message.set('Document uploaded and indexed.');
+        this.loadDocuments();
       },
       error: () => {
         this.busy.set(false);
@@ -59,7 +77,7 @@ export class App {
 
     const documentId = this.documentId();
     if (!documentId) {
-      this.message.set('Please upload a PDF first.');
+      this.message.set('Please upload or select a document first.');
       return;
     }
 
