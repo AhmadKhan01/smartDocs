@@ -38,7 +38,8 @@ export class App {
     this.message.set('Uploading and indexing...');
 
     this.service.upload(file).subscribe({
-      next: () => {
+      next: response => {
+        this.documentId.set(response.id);
         this.busy.set(false);
         this.message.set('Document uploaded and indexed.');
       },
