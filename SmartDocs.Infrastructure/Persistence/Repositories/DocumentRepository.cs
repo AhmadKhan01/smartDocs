@@ -3,6 +3,7 @@ using SmartDocs.Application.Interfaces;
 using SmartDocs.Domain.Entities;
 
 namespace SmartDocs.Infrastructure.Persistence.Repositories;
+
 public class DocumentRepository : IDocumentRepository
 {
     private readonly SmartDocsDbContext _db;
@@ -31,9 +32,9 @@ public class DocumentRepository : IDocumentRepository
 
     public async Task<List<DocumentChunk>> GetAllChunksAsync()
     {
-    return await _db.DocumentChunks
-        .Where(chunk => chunk.Embedding != string.Empty)
-        .ToListAsync();
+        return await _db.DocumentChunks
+            .Where(chunk => chunk.Embedding != string.Empty)
+            .ToListAsync();
     }
 
     public async Task<List<DocumentChunk>> GetChunksByDocumentIdAsync(Guid documentId)
@@ -43,6 +44,12 @@ public class DocumentRepository : IDocumentRepository
             .OrderBy(chunk => chunk.ChunkIndex)
             .ToListAsync();
     }
-    
+
+    public async Task<Document?> GetByHashAsync(string fileHash)
+    {
+        return await _db.Documents
+            .FirstOrDefaultAsync(document => document.FileHash == fileHash);
+    }
+
 
 }

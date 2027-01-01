@@ -88,6 +88,10 @@ namespace SmartDocs.Infrastructure.Persistence.Migrations
                     b.Property<string>("ExtractedText")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("FileHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("FileName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -103,6 +107,8 @@ namespace SmartDocs.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FileHash");
 
                     b.ToTable("Documents");
                 });

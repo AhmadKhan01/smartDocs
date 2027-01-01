@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using SmartDocs.Application.Interfaces;
 using SmartDocs.Domain.Entities;
 using System.Text.Json;
+using System.Security.Cryptography;
 
 namespace SmartDocs.API.Controllers;
 
@@ -44,7 +45,7 @@ public class DocumentsController : ControllerBase
         })
         .ToList();
 
-    return Ok(result);
+        return Ok(result);
     }
 
     [HttpPost("upload")]
@@ -59,6 +60,25 @@ public class DocumentsController : ControllerBase
         if (extension != ".pdf")
         {
             return BadRequest("Only PDF files are allowed.");
+        }
+
+        string fileHash;
+        using (var hashStream = file.OpenReadStream())
+        {
+            var hashBytes = await SHA256.HashDataAsync(hashStream);
+            fileHash = Convert.ToHexString(hashBytes);
+        }
+
+        var existingDocument = await _documentRepository.GetByHashAsync(fileHash);
+        if (existingDocument != null)
+        {
+            return Ok(new
+            {
+                existingDocument.Id,
+                existingDocument.FileName,
+                Message = "This document already exists.",
+                IsDuplicate = true
+            });
         }
 
         var storedFileName = $"{Guid.NewGuid()}{extension}";
@@ -81,6 +101,7 @@ public class DocumentsController : ControllerBase
             StoredFileName = storedFileName,
             ContentType = file.ContentType,
             FileSize = file.Length,
+            FileHash = fileHash,
             ExtractedText = extractedText,
             UploadedAt = DateTime.UtcNow
         };

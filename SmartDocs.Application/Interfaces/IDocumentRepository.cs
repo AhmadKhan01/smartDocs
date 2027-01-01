@@ -11,4 +11,6 @@ public interface IDocumentRepository
     Task<List<DocumentChunk>> GetAllChunksAsync();
 
     Task<List<DocumentChunk>> GetChunksByDocumentIdAsync(Guid documentId);
+
+    Task<Document?> GetByHashAsync(string fileHash);
 }
