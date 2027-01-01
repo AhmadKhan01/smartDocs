@@ -58,7 +58,9 @@ export class App implements OnInit {
       next: response => {
         this.documentId.set(response.id);
         this.busy.set(false);
-        this.message.set('Document uploaded and indexed.');
+        this.message.set(response.isDuplicate
+          ? 'This document already exists. Selected the existing one.'
+          : 'Document uploaded and indexed.');
         this.loadDocuments();
       },
       error: () => {

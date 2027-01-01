@@ -19,6 +19,7 @@ export interface UploadResponse {
   fileName: string;
   chunkCount: number;
   message: string;
+  isDuplicate?: boolean;
 }
 
 export interface DocumentSummary {
@@ -35,16 +36,16 @@ export class SmartDocsService {
   private readonly baseUrl = 'https://smartdocs-api-ahmad-edbghmb7b5d4c8b9.centralindia-01.azurewebsites.net/api';
 
   getDocuments(): Observable<DocumentSummary[]> {
-  return this.http.get<DocumentSummary[]>(`${this.baseUrl}/documents`);
-}
+    return this.http.get<DocumentSummary[]>(`${this.baseUrl}/documents`);
+  }
 
-  upload(file: File): Observable<UploadResponse>  {
+  upload(file: File): Observable<UploadResponse> {
     const formData = new FormData();
     formData.append('file', file);
     return this.http.post<UploadResponse>(`${this.baseUrl}/documents/upload`, formData);
   }
 
   ask(documentId: string, question: string): Observable<SearchResponse> {
-  return this.http.post<SearchResponse>(`${this.baseUrl}/search`, { documentId, question });
+    return this.http.post<SearchResponse>(`${this.baseUrl}/search`, { documentId, question });
   }
 }
